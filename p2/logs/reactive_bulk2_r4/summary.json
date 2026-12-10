@@ -1,0 +1,83 @@
+{
+  "mode": "reactive",
+  "bulk": 2,
+  "run": 4,
+  "count": 120,
+  "duration_target_s": 120,
+  "udp_offered_messages_per_s": 40,
+  "udp_payload_bytes": 200,
+  "start_ns": 1794164881266134429,
+  "end_ns": 1794165010138140608,
+  "receivers": {
+    "dca": {
+      "expected_packets": 2400,
+      "hosts_expected": 20,
+      "hosts_seen": 20,
+      "lost_packets": 0,
+      "malformed": 0,
+      "max_one_way_latency_ms": 203.305,
+      "mean_one_way_latency_ms": 45.693,
+      "min_one_way_latency_ms": 40.186,
+      "p50_one_way_latency_ms": 41.715,
+      "p95_one_way_latency_ms": 58.798,
+      "packet_loss_percent": 0.0,
+      "received_packets": 2400,
+      "sample": {
+        "host": "h2",
+        "latency_ms": 72.68,
+        "payload_bytes": 200,
+        "received_unix_ns": 1794164882549900537,
+        "send_unix_ns": 1794164882477220803,
+        "seq": 1
+      },
+      "site": "dca"
+    },
+    "dcb": {
+      "expected_packets": 2400,
+      "hosts_expected": 20,
+      "hosts_seen": 20,
+      "lost_packets": 0,
+      "malformed": 0,
+      "max_one_way_latency_ms": 174.808,
+      "mean_one_way_latency_ms": 33.651,
+      "min_one_way_latency_ms": 30.135,
+      "p50_one_way_latency_ms": 30.945,
+      "p95_one_way_latency_ms": 42.012,
+      "packet_loss_percent": 0.0,
+      "received_packets": 2400,
+      "sample": {
+        "host": "h22",
+        "latency_ms": 34.129,
+        "payload_bytes": 200,
+        "received_unix_ns": 1794164883274760448,
+        "send_unix_ns": 1794164883240631332,
+        "seq": 1
+      },
+      "site": "dcb"
+    }
+  },
+  "csv_rows": 4800,
+  "probes": {
+    "h2": {
+      "expected": 1200,
+      "received": 1200,
+      "loss_percent": 0.0,
+      "cold_rtt_penalty_ms": 156.4,
+      "first_reply_received": true,
+      "p50_after_warmup_ms": 91.6
+    },
+    "h22": {
+      "expected": 1200,
+      "received": 1200,
+      "loss_percent": 0.0,
+      "cold_rtt_penalty_ms": 125.9,
+      "first_reply_received": true,
+      "p50_after_warmup_ms": 62.1
+    }
+  },
+  "tcp_ok": true,
+  "senders_ok": true,
+  "received_at_both": true,
+  "valid": true,
+  "flow_setup_note": "cold RTT minus steady RTT: proxy, not packet-in to flow-mod"
+}

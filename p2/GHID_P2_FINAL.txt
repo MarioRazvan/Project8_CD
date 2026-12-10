@@ -1,0 +1,277 @@
+PROIECT 8 - P2 STATIC vs REACTIVE (VERSIUNE SIMPLA SI CORECTATA)
+============================================================
+Pachet de STUDIU pentru Ubuntu + Mininet + ONOS 2.7.0
+
+SCOPUL DIN PDF (Project 8, pagina 18)
+------------------------------------
+P2 compara la 40 de hosturi IoT:
+  1) STATIC,   bulk=0
+  2) STATIC,   bulk=2
+  3) REACTIVE, bulk=0
+  4) REACTIVE, bulk=2
+Masuram latenta UDP, pierderea de mesaje, probele ICMP si un ESTIMATOR al
+penalizarii primului RTT (flow setup). Pastram logurile brute si graficele.
+Scenariile P3 (proactive, load-aware, failover) nu fac parte din aceasta faza.
+
+
+0. FISIERELE (TOT CE ESTE IN ZIP)
+--------------------------------
+ static_flows.py  : pune pe OVS cele 209 reguli statice IPv4
+ udp_telemetry.py : trimite/primeste UDP 200 B, 1 Hz, cu timestamp si secventa
+ p2_tests.py      : ruleaza un experiment, aduna loguri si statistici ONOS
+ p2_graphs.py     : citeste logurile, calculeaza KPI si face grafice
+ run_p2.py        : porneste automat Mininet, schimba modul ONOS, repeta testele
+ GHID_P2_FINAL.txt: acest ghid
+ README.md       : rezumat si schema comenzilor
+
+Nu schimba P1. Fisierele P2 sunt separate, sub ~/project8/p2/.
+
+1. TRANSFER DIN WINDOWS IN UBUNTU
+---------------------------------
+A. Descarca P2_SIMPLU_FINAL.zip pe Windows.
+B. Copiaza-l in Downloads pe Ubuntu. Poti folosi Shared Folders in VirtualBox.
+   Daca folderul tau partajat se numeste WinDownloads, verifica mai intai:
+
+   ls /media/sf_WinDownloads/
+
+   Daca acolo vezi fisierul:
+
+   mkdir -p ~/Downloads
+   sudo cp /media/sf_WinDownloads/P2_SIMPLU_FINAL.zip ~/Downloads/
+
+   Daca VirtualBox a ales alta locatie, foloseste calea reala a folderului.
+C. Daca descarci ZIP-ul direct din Firefox pe Ubuntu, este deja in Downloads.
+
+2. INSTALARE (TERMINAL UBUNTU, nu mininet>)
+------------------------------------------
+  sudo apt update
+  sudo apt install -y unzip iperf3 python3-matplotlib python3-numpy
+  mkdir -p ~/project8/p2
+  unzip -o ~/Downloads/P2_SIMPLU_FINAL.zip -d ~/project8/p2
+  cd ~/project8/p2
+  ls -l
+  python3 -m py_compile *.py
+
+La final trebuie sa vezi cele 5 fisiere .py si ghidul.
+
+3. VERIFICA TOPOLOGIA P1 (NU o rescriem)
+---------------------------------------
+  ls -l ~/project8/p1/p8_topology.py
+  grep -n 'addHost' ~/project8/p1/p8_topology.py | tail -n 5
+
+Pentru serverele cloud trebuie sa scrie 'dca' si 'dcb' (litere mici).
+IP-urile lor sunt 10.0.0.241 si 10.0.0.242.
+Daca scrie 'dcA' si 'dcB', corecteaza NUMAI numele hosturilor din
+~/project8/p1/p8_topology.py, astfel incat P1 si P2 sa foloseasca aceleasi nume.
+
+Topologia asteptata: 40 hosturi IoT + 2 DC = 42 hosturi; 8 OVS;
+50 de legaturi. Trunk-urile au delay 10 ms in topologia P1.
+
+4. PORNESTE ONOS (TERMINAL UBUNTU)
+---------------------------------
+  sudo docker start onos
+  sudo docker ps
+  curl -sS -u onos:rocks http://127.0.0.1:8181/onos/v1/devices | python3 -m json.tool
+  curl -sS -u onos:rocks http://127.0.0.1:8181/onos/v1/statistics/ports | python3 -m json.tool | head -n 25
+
+REST trebuie sa raspunda. ONOS este in Docker, dar Mininet ruleaza in Ubuntu.
+Cand ruleaza un experiment, vezi topologia si la:
+  http://127.0.0.1:8181/onos/ui
+
+IMPORTANT: inchide orice Mininet vechi cu 'exit' in mininet>, apoi:
+  sudo mn -c
+
+5. TEST SCURT: TOTUL AUTOMAT (4 SCENARII, DOAR PENTRU VERIFICARE)
+-----------------------------------------------------------------
+  cd ~/project8/p2
+  sudo python3 run_p2.py --count 10 --repeats 1 --start-run 99
+
+Ce face:
+ - porneste o topologie Mininet NOUA pentru fiecare scenariu;
+ - in STATIC dezactiveaza ONOS fwd, pregateste ARP si adauga 209 flow-uri;
+ - in REACTIVE activeaza ONOS fwd, fara reguli statice;
+ - trimite de la 40 hosturi cate 10 mesaje UDP de 200 B, la 1 Hz;
+ - pentru bulk=2 porneste simultan 2 clienti TCP iperf3 spre dca;
+ - ruleaza ping-uri de control la interval 0.1 s (10 Hz);
+ - citeste prin REST statisticile porturilor ONOS o data pe secunda;
+ - salveaza CSV si JSON, apoi opreste Mininet.
+
+IMPORTANT: acest test de 10 secunde este doar smoke-test. Pentru comparatia
+oficiala pastreaza COUNT=120. Nu amesteca rularea 99 in graficele principale.
+
+Uita-te la rezultate:
+  find ~/project8/p2/logs -name summary.json
+  cat ~/project8/p2/logs/static_bulk0_r99/summary.json | python3 -m json.tool
+  python3 ~/project8/p2/p2_graphs.py --count 10
+
+6. EXPERIMENTE P2 COMPLETE (4 SCENARII x 5 REPETARI)
+---------------------------------------------------
+Cand testul scurt merge, ruleaza:
+  cd ~/project8/p2
+  sudo python3 run_p2.py --count 120 --repeats 5
+
+Echivalent cu:
+  static, bulk=0 -> 5 rulari
+  static, bulk=2 -> 5 rulari
+  reactive, bulk=0 -> 5 rulari
+  reactive, bulk=2 -> 5 rulari
+
+Fiecare rulare foloseste topologia curata, 40 de hosturi, 200 B, 1Hz.
+Se compara aceleasi conditii. P2 produce 20 de experimente distincte.
+Acest script automatizeaza P2, NU toata matricea finala P3/P4 de 95 de rulari.
+
+Daca rulezi din nou si primesti 'Results already exist', NU sterge datele:
+  sudo python3 run_p2.py --count 120 --repeats 5 --start-run 6
+
+Daca vrei sa refaci doar un scenariu (de exemplu testul 2):
+  sudo python3 run_p2.py --count 120 --repeats 1 --start-run 6 --mode static --bulk 2
+
+7. GRAFICE SI LOGURI
+-------------------
+  cd ~/project8/p2
+  python3 p2_graphs.py --count 120
+  ls -lh graphs
+  xdg-open graphs/p2_dca.png
+  xdg-open graphs/p2_dcb.png
+  xdg-open graphs/p2_loss.png
+  xdg-open graphs/p2_control_rtt.png
+  xdg-open graphs/p2_flow_setup_proxy.png
+  cat graphs/p2_summary.csv
+
+GRAFICE: p50/p95 UDP si intervale de incredere 95% la 5 repetari.
+Dupa warm-up ignoram primele 20% din mesaje. Calculam loss doar pe
+mesajele care ar fi trebuit sa fie primite DUPA warm-up.
+
+Exemplu de rezultate brute dintr-un singur experiment:
+  logs/static_bulk2_r1/summary.json
+  logs/static_bulk2_r1/udp_messages.csv
+  logs/static_bulk2_r1/probe_h2.csv
+  logs/static_bulk2_r1/probe_h22.csv
+  logs/static_bulk2_r1/port_stats.csv
+  logs/static_bulk2_r1/iperf_h1.json
+  logs/static_bulk2_r1/iperf_h21.json
+
+Sunt date REALE ale rularii, nu introducem valori manual in grafice.
+
+8. DEMONSTRATIE LIVE CU MININET (DACA PROFESORUL CERE COMENZI)
+------------------------------------------------------------
+Daca scriptul automat ruleaza deja, DESCHIDE UN ALT terminal pentru inspectie:
+  sudo ovs-ofctl -O OpenFlow13 dump-flows w1
+  curl -sS -u onos:rocks http://127.0.0.1:8181/onos/v1/applications/org.onosproject.fwd | python3 -m json.tool
+
+Poti arata separat si instalarea manuala a regulilor STATIC:
+ [UBUNTU]
+  curl -sS -u onos:rocks -X DELETE http://127.0.0.1:8181/onos/v1/applications/org.onosproject.fwd/active
+  cd ~/project8/p1
+  sudo mn -c
+  sudo mn --custom p8_topology.py --topo iotwan,n=20 --controller remote,ip=127.0.0.1,port=6653 --switch ovsk,protocols=OpenFlow13 --link tc
+
+ [MININET]
+  py len(net.hosts)
+  py len(net.switches)
+  py len(net.links)
+  py net.staticArp()
+  px exec(open('/home/mario/project8/p2/static_flows.py').read(), {'net': net})
+  sh ovs-ofctl -O OpenFlow13 dump-flows w1
+  h1 ping -c 3 10.0.0.241
+  h21 ping -c 3 10.0.0.242
+  exit
+
+ [UBUNTU] sudo mn -c
+
+Pentru REACTIVE, in Ubuntu activezi fwd si pornesti topologia din nou:
+  curl -sS -u onos:rocks -X POST http://127.0.0.1:8181/onos/v1/applications/org.onosproject.fwd/active
+
+NU instala static_flows.py in modul Reactive. In STATIC nu folosi 'pingall'
+ca verdict final: nu ai creat reguli pentru comunicatia IoT-IoT, ci IoT-DC.
+
+9. CE EXPLICI LA PREZENTARE
+---------------------------
+1) static_flows.py: port_catre(...) cauta in net.links pe ce port fizic
+   este un vecin; regula(...) face ovs-ofctl add-flow, adica obliga un
+   switch sa trimita pachetele IPv4 pentru un IP destinatie pe acel port.
+2) 209 = 4 reguli la gateway-uri + 5 catre cele doua DC + 5*40 retur.
+   Pentru retur fiecare host trebuie gasit pe g1/g2.
+3) Reactive: ONOS fwd invata din traficul nou si instaleaza reguli singur.
+   Prima transmitere poate avea overhead de control-plane.
+4) net.staticArp(): STATIC nu are reguli de broadcast ARP, deci punem
+   manual asocierea IP-MAC in hosturile Mininet.
+5) UDP: 40 hosturi x 1 pachet/s = 40 mesaje/s oferite; fiecare 200 B.
+   Pachetul contine host_id, secventa si timestamp ns.
+6) Receiverul calculeaza (time_received - time_sent) / 1e6 = ms si
+   pierderea din numerele de secventa absente.
+7) bulk=0: numai telemetrie si ping; bulk=2: doua incarcari TCP simultane.
+8) Probe 10 Hz: ping -i 0.1, adica un ping la fiecare 0.1s.
+9) Graficele elimina primele 20% mostre (warm-up), calculeaza p50, p95,
+   loss si media statisticilor obtinute in 5 rulari.
+10) CI95: pentru 5 rulari, media +/- 2.776*dev_standard/sqrt(5).
+
+LIMITARI IMPORTANTE (SPUNE-LE CORECT):
+- 'cold_rtt_penalty_ms' = RTT primul pachet (seq 1) - mediana RTT dupa
+  warm-up. Este DOAR PROXY de flow-setup, nu timpul intern packet-in/flow-mod.
+- In STATIC avem ARP static, in REACTIVE invatarea ARP normala; asta poate
+  afecta comparatia cold start. Acel RTT nu masoara exclusiv ONOS.
+- Daca primul ping seq=1 nu primeste raspuns, proxy este indisponibil,
+  nu inventam un timp.
+- Topologia P1 are DELAY 10ms, dar nu am definit explicit bandwidth cap.
+  port_stats.csv contine contoare de bytes (pentru trafic/rata estimata),
+  nu un procent valid de utilizare fara capacitatea legaturii.
+- Traffic bulk vine de la h1 si h21 (hosturi conectate la gateway-uri),
+  nu chiar din procese care ruleaza pe switch-urile OVS.
+- Rularile sunt aleatorii in masura in care difera scheduling-ul CPU/VM,
+  nu simulari cu seed-uri random. Sunt repetari independente ale emularii.
+
+10. ERORI COMUNE
+----------------
+No module named 'mininet': ruleaza cu Python-ul de sistem in Ubuntu,
+pe masina care are instalat Mininet (sudo python3).
+
+Cannot connect to ONOS: sudo docker start onos; verifica porturile 8181,
+6653, conexiunea din Docker si cererea curl de la pasul 4.
+
+P1 cloud host names must be lowercase: corecteaza in p8_topology.py
+dcA->dca, dcB->dcb pentru numele din addHost (nu neaparat variabilele).
+
+Missing p8_topology.py: verifica sa existe ~/project8/p1/p8_topology.py.
+
+Bad UDP results: verifica udp_dca.log, udp_dcb.log si sender_h*.log.
+
+iperf invalid: verifica iperf_h1.json si iperf_h21.json; nu prezenta o
+rulare cu 'valid=false' ca rezultat final.
+
+Port stats empty: verifica ONOS /onos/v1/statistics/ports si eventual
+port_stats_errors.txt, fara a modifica valorile manual.
+
+Existing run folder: alege --start-run 6 sau 11, nu suprascrie logurile.
+
+Nu apar grafice: sunt necesare toate cele patru scenarii cu acelasi COUNT.
+
+11. SCREENSHOT-URI UTILE
+------------------------
+ P2_01_Topology_42Hosts_8Switches.png
+ P2_02_FWD_Static_Off.png
+ P2_03_209_Static_Rules.png
+ P2_04_Static_Ping_To_DCs.png
+ P2_05_Static_Bulk0_Results.png
+ P2_06_Static_Bulk2_Results.png
+ P2_07_FWD_Reactive_On.png
+ P2_08_Reactive_Bulk0_Results.png
+ P2_09_Reactive_Bulk2_Results.png
+ P2_10_UDP_Latency_DCA.png
+ P2_11_UDP_Latency_DCB.png
+ P2_12_Flow_Setup_Proxy.png
+ P2_13_Probes_10Hz.png
+ P2_14_ONOS_Port_Stats.png
+
+CHECKLIST P2
+------------
+[ ] ONOS online; 8 OVS conectate, 42 hosturi, 50 links
+[ ] 209 reguli instalate in STATIC, fwd OFF
+[ ] In REACTIVE fwd ON, fara static_flows.py
+[ ] 4 scenarii x 5 rulari, fiecare COUNT=120
+[ ] 2 TCP flows iperf3 in bulk=2, verificate in JSON
+[ ] UDP 200B, 1Hz/host, log brut per mesaj
+[ ] ping 10Hz si statistici port ONOS colectate
+[ ] loss, p50/p95, flow-setup proxy si intervale de incredere
+[ ] Grafice generate de script din CSV (nu cifre scrise manual)
+[ ] Intelegi si poti explica fiecare functie inainte de prezentare

@@ -1,0 +1,28 @@
+iperf3: interrupt - the server has terminated
+-----------------------------------------------------------
+Server listening on 5202 (test #1)
+-----------------------------------------------------------
+Accepted connection from 10.0.0.21, port 37584
+[  7] local 10.0.0.241 port 5202 connected to 10.0.0.21 port 37592
+[ ID] Interval           Transfer     Bitrate
+[  7]   0.00-1.09   sec  3.88 MBytes  29.7 Mbits/sec                  
+[  7]   1.09-2.00   sec  25.6 MBytes   236 Mbits/sec                  
+[  7]   2.00-3.01   sec  48.0 MBytes   401 Mbits/sec                  
+[  7]   3.01-4.02   sec  69.5 MBytes   576 Mbits/sec                  
+[  7]   4.02-5.00   sec   111 MBytes   946 Mbits/sec                  
+[  7]   5.00-6.00   sec   104 MBytes   866 Mbits/sec                  
+[  7]   6.00-7.01   sec   112 MBytes   934 Mbits/sec                  
+[  7]   7.01-8.00   sec   111 MBytes   935 Mbits/sec                  
+[  7]   8.00-9.00   sec   115 MBytes   967 Mbits/sec                  
+[  7]   9.00-10.01  sec   110 MBytes   918 Mbits/sec                  
+[  7]  10.01-11.00  sec   109 MBytes   923 Mbits/sec                  
+[  7]  11.00-12.01  sec   104 MBytes   866 Mbits/sec                  
+[  7]  12.01-13.00  sec   110 MBytes   934 Mbits/sec                  
+[  7]  13.00-14.00  sec   112 MBytes   936 Mbits/sec                  
+[  7]  14.00-15.00  sec   114 MBytes   959 Mbits/sec                  
+[  7]  15.00-16.00  sec   119 MBytes   997 Mbits/sec                  
+[  7]  16.00-17.00  sec   105 MBytes   886 Mbits/sec                  
+[  7]  17.00-17.12  sec  12.2 MBytes   850 Mbits/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate
+[  7]   0.00-17.12  sec  1.56 GBytes   782 Mbits/sec                  receiver
