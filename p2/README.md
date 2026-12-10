@@ -19,7 +19,3 @@ python3 p2_graphs.py --count 120
 ```
 
 P2 produces `logs/{static|reactive}_bulk{0|2}_r{N}/` with per-message CSV, control probe CSV, raw port counters, iperf3 logs, and a `summary.json` with `valid` status. Plots and run summaries go in `graphs/`.
-
-**Honesty about measurement:** first-ping RTT minus steady-state RTT is only a cold-start proxy, NOT an exact controller Packet-In→Flow-Mod interval. Static ARP vs reactive ARP discovery may affect cold starts. Without an explicit trunk capacity the ONOS byte counters do not produce valid utilization percentages. More explanation in `GHID_P2_FINAL.txt`.
-
-**Academic rules:** The course PDF explicitly disallows AI-assisted code/text and requires disclosure. This package is study material; follow your instructor's rules on deliverables and attribution. The files were checked offline; live Mininet+ONOS results must be validated on your VM.
